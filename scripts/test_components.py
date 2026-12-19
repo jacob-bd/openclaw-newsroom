@@ -291,6 +291,17 @@ test("Explicit Xquik reads XQUIK_API_KEY",
      == ("xquik", "xq"))
 
 
+test("Explicit Blipbird uses only its own key",
+     fetch_twitter_api.resolve_provider("blipbird", {"TWITTERAPI_IO_KEY": "old", "BLIPBIRD_API_KEY": "bb"})
+     == ("blipbird", "bb"))
+test("Explicit Blipbird never inherits an old key",
+     fetch_twitter_api.resolve_provider("blipbird", {"TWITTERAPI_IO_KEY": "old"})
+     == ("blipbird", ""))
+test("Auto does not opt into Blipbird",
+     fetch_twitter_api.resolve_provider("auto", {"BLIPBIRD_API_KEY": "bb"})
+     == ("xquik", ""))
+
+
 class _FakeResp:
     def __init__(self, body):
         self._body = json.dumps(body).encode("utf-8")
@@ -332,6 +343,19 @@ test("Xquik search sends API key",
      captured.get("headers", {}).get("X-api-key") == "xq")
 test("Xquik search sends contract header",
      captured.get("headers", {}).get("Xquik-api-contract") == "2026-04-29")
+
+print("\n[Blipbird Search Request]")
+captured.clear()
+try:
+    fetch_twitter_api.urlopen = _fake_urlopen
+    results = fetch_twitter_api.search_twitter("AI & ML", "bb", provider="blipbird")
+finally:
+    fetch_twitter_api.urlopen = original_urlopen
+
+test("Blipbird preserves the tweet list", results == [{"id": "1", "text": "AI launch"}])
+test("Blipbird encodes advanced search on its own host",
+     captured.get("url") == "https://api.blipbird.com/twitter/tweet/advanced_search?query=AI+%26+ML&queryType=Latest")
+test("Blipbird sends only its own API key", captured["headers"].get("X-api-key") == "bb")
 
 print("\n[Tweet URL Extraction]")
 xquik_tweet = {

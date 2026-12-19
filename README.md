@@ -127,6 +127,7 @@ OpenClaw Gateway
 | `GH_TOKEN` | Recommended | GitHub API (5000 req/h vs 60/h unauthenticated) | GitHub personal access token (free) |
 | `TAVILY_API_KEY` | Optional | Tavily web search for breaking news | 1000 queries/month free |
 | `TWITTERAPI_IO_KEY` | Optional | twitterapi.io keyword search supplement | Paid (small monthly fee) |
+| `BLIPBIRD_API_KEY` | Optional | Keyword search with `--provider blipbird` | Live queries can incur charges |
 | `XQUIK_API_KEY` | Optional | Xquik keyword search supplement with `--provider xquik` | Requires Xquik API access |
 
 ### Optional Tools
@@ -312,6 +313,14 @@ Scans official AI company accounts, tech reporters/leakers, and CEO accounts usi
 
 ### 5. `fetch_twitter_api.py` - X/Twitter API Keyword Search
 Supplements bird CLI with keyword-based search. Defaults to twitterapi.io when `TWITTERAPI_IO_KEY` is set; run with `--provider xquik` and `XQUIK_API_KEY` to use Xquik instead. Uses engagement filtering (50+ likes or 5000+ followers) to cut noise. Properly tags tweet-only stories (no external article URL).
+
+TwitterAPI.io announced its shutdown on December 19, 2026. If the old endpoint returns HTTP 410, you can run the same advanced searches with a separate `BLIPBIRD_API_KEY` and an explicit provider flag.
+
+```bash
+python3 scripts/fetch_twitter_api.py --provider blipbird --max-queries 1
+```
+
+This sends the search terms to `api.blipbird.com`. The default `auto` mode never selects Blipbird or forwards an existing provider key.
 
 **Optional OpenClaw plugin path:** If your agent already uses OpenClaw plugins, install [TweetClaw](https://github.com/Xquik-dev/tweetclaw) for richer X/Twitter workflows around this scanner:
 
