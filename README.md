@@ -1,3 +1,5 @@
+> **This project is no longer maintained.** The repository is being sunset, so new issues and pull requests will not be addressed.
+
 # OpenClaw Automated News Scanner
 
 ![Version](https://img.shields.io/badge/version-v2.2-blue) [![Changelog](https://img.shields.io/badge/changelog-view-lightgrey)](CHANGELOG.md) [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/jacobbd)
