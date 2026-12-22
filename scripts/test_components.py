@@ -279,10 +279,6 @@ print("=" * 60)
 import fetch_twitter_api
 
 print("\n[Provider Selection]")
-test("Auto keeps twitterapi.io when both keys exist",
-     fetch_twitter_api.resolve_provider(
-         "auto", {"TWITTERAPI_IO_KEY": "tw", "XQUIK_API_KEY": "xq"}
-     ) == ("twitterapi", "tw"))
 test("Auto uses Xquik when only Xquik key exists",
      fetch_twitter_api.resolve_provider("auto", {"XQUIK_API_KEY": "xq"})
      == ("xquik", "xq"))

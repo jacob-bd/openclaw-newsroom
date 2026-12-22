@@ -13,8 +13,7 @@ Usage:
     python3 fetch_twitter_api.py [--max-queries 3] [--provider auto]
 
 Environment:
-    TWITTERAPI_IO_KEY - used by the default twitterapi.io path
-    XQUIK_API_KEY - used when --provider xquik is selected
+    XQUIK_API_KEY - Xquik search key; without it the script skips
 """
 
 import json
@@ -29,13 +28,11 @@ from urllib.error import HTTPError
 _SSL_CTX = ssl.create_default_context()
 
 TIMEOUT = 15
-TWITTERAPI_BASE = "https://api.twitterapi.io/twitter"
 XQUIK_API_BASE = "https://xquik.com/api/v1"
 XQUIK_CONTRACT_DATE = "2026-04-29"
 PROVIDER_AUTO = "auto"
-PROVIDER_TWITTERAPI = "twitterapi"
 PROVIDER_XQUIK = "xquik"
-PROVIDER_CHOICES = (PROVIDER_AUTO, PROVIDER_TWITTERAPI, PROVIDER_XQUIK)
+PROVIDER_CHOICES = (PROVIDER_AUTO, PROVIDER_XQUIK)
 
 # Search queries - focused on breaking AI news
 SEARCH_QUERIES = [
@@ -50,55 +47,8 @@ MIN_FOLLOWERS = 5000
 
 
 def resolve_provider(provider_choice, env=os.environ):
-    """Resolve an explicit or automatic provider choice to a provider and key."""
-    if provider_choice == PROVIDER_XQUIK:
-        return PROVIDER_XQUIK, env.get("XQUIK_API_KEY", "")
-    if provider_choice == PROVIDER_TWITTERAPI:
-        return PROVIDER_TWITTERAPI, env.get("TWITTERAPI_IO_KEY", "")
-
-    twitterapi_key = env.get("TWITTERAPI_IO_KEY", "")
-    if twitterapi_key:
-        return PROVIDER_TWITTERAPI, twitterapi_key
+    """Resolve a provider choice to a provider and key. Xquik is the only one."""
     return PROVIDER_XQUIK, env.get("XQUIK_API_KEY", "")
-
-
-def search_twitter(query, api_key, provider=PROVIDER_TWITTERAPI, max_results=10):
-    """Search tweets via the selected provider."""
-    if provider == PROVIDER_XQUIK:
-        return search_xquik(query, api_key, max_results=max_results)
-    return search_twitterapi(query, api_key, max_results=max_results)
-
-
-def search_twitterapi(query, api_key, max_results=10):
-    """Search tweets via twitterapi.io."""
-    from urllib.parse import urlencode
-
-    params = urlencode({
-        "query": query,
-        "queryType": "Latest",
-    })
-    url = f"{TWITTERAPI_BASE}/tweet/advanced_search?{params}"
-
-    req = Request(url, headers={
-        "X-API-Key": api_key,
-        "User-Agent": "NewsScanner/1.0",
-    })
-
-    try:
-        with urlopen(req, timeout=TIMEOUT, context=_SSL_CTX) as resp:
-            data = json.loads(resp.read().decode('utf-8'))
-            return data.get("tweets", [])
-    except HTTPError as e:
-        if e.code == 401:
-            print("  Error: Invalid TWITTERAPI_IO_KEY", file=sys.stderr)
-        elif e.code == 429:
-            print("  Warning: twitterapi.io rate limit", file=sys.stderr)
-        else:
-            print(f"  Warning: twitterapi.io HTTP {e.code}", file=sys.stderr)
-        return []
-    except Exception as e:
-        print(f"  Warning: twitterapi.io error: {e}", file=sys.stderr)
-        return []
 
 
 def search_xquik(query, api_key, max_results=10):
@@ -196,7 +146,7 @@ def main():
 
     provider, api_key = resolve_provider(args.provider)
     if not api_key:
-        print("  Warning: TWITTERAPI_IO_KEY or XQUIK_API_KEY not set, skipping",
+        print("  Warning: XQUIK_API_KEY not set, skipping",
               file=sys.stderr)
         return 0
 
@@ -206,7 +156,7 @@ def main():
     queries = SEARCH_QUERIES[:args.max_queries]
 
     for query in queries:
-        tweets = search_twitter(query, api_key, provider=provider)
+        tweets = search_xquik(query, api_key)
         for tweet in tweets:
             likes = tweet.get("likeCount", 0)
             author = tweet.get("author", {})

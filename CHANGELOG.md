@@ -4,6 +4,14 @@ All notable changes to the OpenClaw News Scanner pipeline are documented here.
 
 ---
 
+## [Unreleased]
+
+### Removed: twitterapi.io
+
+- twitterapi.io discontinued its service on December 19, 2026. Its search path, `TWITTERAPI_IO_KEY`, and `--provider twitterapi` are gone. Keyword search now uses Xquik only.
+
+---
+
 ## [v2.3] — 2026-05-24
 
 ### Added: TweetClaw Newsroom Integration & Documentation Improvements

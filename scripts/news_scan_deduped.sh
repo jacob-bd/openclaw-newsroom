@@ -9,7 +9,7 @@
 # Flow:
 #   1. RSS via blogwatcher (25 feeds)
 #   2. Reddit via JSON API (13 subreddits, score-filtered)
-#   3. Twitter via bird CLI + twitterapi.io
+#   3. Twitter via bird CLI + Xquik
 #   4. GitHub trending + releases
 #   5. Tavily web search (breaking news supplement)
 #   6. All → quality_score.py → enrich_top_articles.py → llm_editor.py
@@ -45,7 +45,7 @@ export TOP_N
 ARTICLES_FILE=$(mktemp /tmp/newscan_articles.XXXXXX)
 REDDIT_FILE=$(mktemp /tmp/newscan_reddit.XXXXXX)
 TAVILY_FILE=$(mktemp /tmp/newscan_tavily.XXXXXX)
-TWITTER_API_FILE=$(mktemp /tmp/newscan_twitterapi.XXXXXX)
+TWITTER_API_FILE=$(mktemp /tmp/newscan_xquik.XXXXXX)
 SCORED_FILE=$(mktemp /tmp/newscan_scored.XXXXXX)
 ENRICHED_FILE=$(mktemp /tmp/newscan_enriched.XXXXXX)
 PERSISTENT_CANDIDATES="$SCRIPT_DIR/../memory/last_scan_candidates.txt"
@@ -163,7 +163,7 @@ else
 fi
 
 # ═════════════════════════════════════════════════════════════════════
-# SOURCE 3: Twitter/X (bird CLI + twitterapi.io)
+# SOURCE 3: Twitter/X (bird CLI + Xquik)
 # ═════════════════════════════════════════════════════════════════════
 echo ""
 echo "[3/5] Scanning X/Twitter..."
@@ -218,13 +218,13 @@ else
   TWITTER_COUNT=0
 fi
 
-# 3b: twitterapi.io (supplement — keyword search)
+# 3b: Xquik (supplement — keyword search)
 if /usr/local/bin/timeout 30s python3 "$SCRIPT_DIR/fetch_twitter_api.py" --max-queries 2 > "$TWITTER_API_FILE" 2>/dev/null; then
   TWITTER_API_COUNT=$(wc -l < "$TWITTER_API_FILE" | tr -d ' ')
-  echo "     twitterapi.io: $TWITTER_API_COUNT tweets"
+  echo "     Xquik: $TWITTER_API_COUNT tweets"
   cat "$TWITTER_API_FILE" >> "$ARTICLES_FILE"
 else
-  echo "  Warning: twitterapi.io scan failed (continuing)"
+  echo "  Warning: Xquik scan failed (continuing)"
   TWITTER_API_COUNT=0
 fi
 
